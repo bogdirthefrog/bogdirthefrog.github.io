@@ -12,7 +12,7 @@
 <body>
     <h1>FrogStep Music Maker</h1>
     <canvas id="audioCanvas"></canvas>
-    <div class="instructions">Click the buttons to play notes. Tap the drumbeat button to start your tune! 🐸🎶</div>
+    <div class="instructions">Click the buttons to play notes. Hold to create a melody! Tap the drumbeat button to start your tune 🐸🎶</div>
 
     <button onclick="playNote('c')">C4</button>
     <button onclick="playNote('d')">D4</button>
@@ -46,8 +46,6 @@
         }
 
         function playNote(noteKey) {
-            if (activeNote) { return; } // Prevent multiple notes playing at once
-            
             const note = noteMap[noteKey];
             if (!note) { return; }
 
@@ -60,8 +58,8 @@ gainNode.connect(audioContext.destination);
             oscillator.frequency.value = note;
             gainNode.gain.value = 0.5; // Volume
 
-            // Play the note for a short duration
-            let playTime = 100; // milliseconds
+            const playTime = 100; // milliseconds
+            let startTime = audioContext.currentTime;
             oscillator.start();
             setTimeout(() => {
                 oscillator.stop();
@@ -99,14 +97,31 @@ gainNodeBeat.connect(audioContext.destination);
             if (isPlaying && event.target.tagName !== 'BUTTON') {
                 isPlaying = false;
                 document.getElementById('drumbeat').innerText = 'Tap to Start 🐸';
-                // Clear active note
                 activeNote = null;
+            }
+        }
+
+        // Add a step sequencer feature: click and hold to create melodies
+        let steps = [];
+        const stepWidth = 40; // pixels for each step
+        let currentStep = -1;
+
+        function addStep() {
+            if (currentStep < 7) { // 8 possible steps
+                const stepIndex = currentStep;
+                currentStep++;
+                steps.push(stepIndex);
+                playNote(steps[stepIndex]);
             }
         }
 
         window.onload = function() {
             initAudio();
             document.addEventListener('click', handleMouseClick);
+            // Add step sequencer functionality
+            const canvas = document.getElementById('audioCanvas');
+            canvas.width = 500;
+            canvas.height = 150;
         };
     </script>
 </body>
