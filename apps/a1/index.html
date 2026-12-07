@@ -27,7 +27,17 @@
     <script>
         let audioContext;
         let isPlaying = false;
-        
+        let activeNote = null;
+        const noteMap = { 
+            'c': 60,    // C4
+            'd': 62,   // D4
+            'e': 64,   // E4
+            'f': 65,   // F4
+            'g': 67,   // G4
+            'h': 69,   // A4
+            'i': 71    // B4
+        };
+
         function initAudio() {
             if (!window.AudioContext) {
                 window.AudioContext = window.webkitAudioContext;
@@ -36,41 +46,33 @@
         }
 
         function playNote(noteKey) {
-            const noteMap = { 
-                'c': 60,    // C4
-                'd': 62,   // D4
-                'e': 64,   // E4
-                'f': 65,   // F4
-                'g': 67,   // G4
-                'h': 69,   // A4
-                'i': 71    // B4
-            };
+            if (activeNote) { return; } // Prevent multiple notes playing at once
+            
+            const note = noteMap[noteKey];
+            if (!note) { return; }
 
-            if (noteMap[noteKey]) {
-                const note = noteMap[noteKey];
+            let oscillator = audioContext.createOscillator();
+            let gainNode = audioContext.createGain();
 
-                let oscillator = audioContext.createOscillator();
-                let gainNode = audioContext.createGain();
-
-                oscillator.connect(gainNode);
+            oscillator.connect(gainNode);
 gainNode.connect(audioContext.destination);
 
-                oscillator.frequency.value = note;
-                gainNode.gain.value = 0.5; // Volume
+            oscillator.frequency.value = note;
+            gainNode.gain.value = 0.5; // Volume
 
-                // Play the note for a short duration
-                let playTime = 100; // milliseconds
-                setTimeout(() => {
-                    oscillator.stop();
-                }, playTime);
-            }
+            // Play the note for a short duration
+            let playTime = 100; // milliseconds
+            setTimeout(() => {
+                oscillator.stop();
+                activeNote = null;
+            }, playTime);
         }
 
         function startTune() {
             if (!isPlaying) {
                 isPlaying = true;
                 document.getElementById('drumbeat').innerText = 'Tap to Continue 🐸';
-                
+
                 // Play a simple rhythm for the drumbeat
                 let beat1 = audioContext.createOscillator();
                 let gainNodeBeat = audioContext.createGain();
@@ -90,8 +92,19 @@ gainNodeBeat.connect(audioContext.destination);
             }
         }
 
+        // Handle click events on buttons to stop music when clicked away
+        function handleMouseClick(event) {
+            if (isPlaying && event.target.tagName !== 'BUTTON') {
+                isPlaying = false;
+                document.getElementById('drumbeat').innerText = 'Tap to Start 🐸';
+                // Clear active note
+                activeNote = null;
+            }
+        }
+
         window.onload = function() {
             initAudio();
+            document.addEventListener('click', handleMouseClick);
         };
     </script>
 </body>
