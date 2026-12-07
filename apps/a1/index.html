@@ -11,7 +11,7 @@
 </head>
 <body>
     <h1>FrogStep Music Maker 🐸🎶</h1>
-    <div class="instructions">Click the steps to play rhythms! Click the button below to hear your sequence.</div>
+    <div class="instructions">Click the steps to play rhythms! Click and drag notes on the grid to create melodies.</div>
 
     <canvas id="audioCanvas"></canvas>
 
@@ -123,6 +123,38 @@ gainNode.connect(audioContext.destination);
             // Play note based on position
             const noteKey = ['c', 'd', 'e'][stepIndexX % 3];
             playNote(noteKey, stepIndexY * 10 + stepIndexX);
+        }
+
+        function handleDragStart(event) {
+            event.dataTransfer.setData('text/plain', `drag:${event.clientX}:${event.clientY}`);
+            return true;
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            return true;
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            const data = event.dataTransfer.getData('text/plain');
+            if (data.startsWith('drag:')) {
+                const [x, y] = data.split(':').slice(1).map(Number);
+                
+                // Find the step position
+                const canvasRect = document.getElementById('audioCanvas').getBoundingClientRect();
+                const stepWidth = Math.floor(canvasRect.width / 4);
+                const stepHeight = Math.floor(canvasRect.height / 3);
+
+                const stepIndexX = Math.floor(x / stepWidth);
+                const stepIndexY = Math.floor(y / stepHeight);
+
+                if (stepIndexX < 0 || stepIndexX >= 4 || stepIndexY < 0 || stepIndexY >= 3) return;
+
+                // Play note at this position
+                const noteKey = ['c', 'd', 'e'][stepIndexX % 3];
+                playNote(noteKey, stepIndexY * 10 + stepIndexX);
+            }
         }
 
         function handlePlayButton() {
