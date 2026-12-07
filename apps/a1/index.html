@@ -62,6 +62,9 @@ gainNode.connect(audioContext.destination);
 
             // Play the note for a short duration
             let playTime = 100; // milliseconds
+            const source = audioContext.createOscillator();
+            source.connect(gainNode);
+            source.start(0);
             setTimeout(() => {
                 oscillator.stop();
                 activeNote = null;
@@ -84,6 +87,7 @@ gainNodeBeat.connect(audioContext.destination);
                 gainNodeBeat.gain.value = 0.3;
 
                 let playTimeBeat = 500; // 500ms for the beat
+                beat1.start(0);
                 setTimeout(() => {
                     beat1.stop();
                     isPlaying = false;
