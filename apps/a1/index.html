@@ -16,6 +16,7 @@
     <canvas id="audioCanvas"></canvas>
 
     <button id="playButton">Play Now!</button>
+    <button id="sequencerButton" style="margin-left: 10px;">Start Sequencer</button>
 
     <script>
         let audioContext;
@@ -125,6 +126,24 @@ gainNode.connect(audioContext.destination);
             playNote(noteKey, stepIndexY * 10 + stepIndexX);
         }
 
+        function handleSequencer() {
+            const canvas = document.getElementById('audioCanvas');
+            if (!canvas) return;
+
+            // Clear previous notes and reset audio context
+            if (audioContext) {
+                audioContext.close();
+            }
+
+            initAudio();
+
+            createTimeline();
+
+            // Add click event to canvas for both steps and timeline
+            canvas.addEventListener('click', handleNoteClick);
+            canvas.addEventListener('click', handleStepClick);
+        }
+
         function handlePlayButton() {
             const canvas = document.getElementById('audioCanvas');
             if (!canvas) return;
@@ -138,13 +157,14 @@ gainNode.connect(audioContext.destination);
 
             createTimeline();
 
-            // Add click event to canvas for both notes and steps
+            // Add click event to canvas for both steps and timeline
             canvas.addEventListener('click', handleNoteClick);
             canvas.addEventListener('click', handleStepClick);
         }
 
         window.onload = function() {
             handlePlayButton();
+            document.getElementById('sequencerButton').addEventListener('click', handleSequencer);
         };
     </script>
 </body>
