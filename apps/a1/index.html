@@ -60,8 +60,8 @@ gainNode.connect(audioContext.destination);
                 note.remove();
             }
 
-            // Create a timeline grid with 10 time units (each unit is 50ms)
-            const timelineWidth = 400; // pixels
+            // Create a timeline grid with 20 time units (each unit is 50ms)
+            const timelineWidth = canvas.width;
             const timeUnitSize = timelineWidth / 20;
 
             for (let i = 0; i < 20; i++) {
@@ -104,7 +104,7 @@ gainNode.connect(audioContext.destination);
             const canvas = document.getElementById('audioCanvas');
             if (!canvas) return;
 
-            // Clear previous notes and reset the audio context
+            // Clear previous notes and reset audio context
             if (audioContext) {
                 audioContext.close();
             }
