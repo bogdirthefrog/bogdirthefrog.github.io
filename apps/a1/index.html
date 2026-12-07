@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'">
+    <title>FrogStep Music Maker</title>
+    <style>
+        body { background: #e0f7e8; font-family: 'Arial', sans-serif; text-align: center; margin: 20px; }
+        canvas { display: block; width: 500px; height: 150px; border-radius: 10px; margin: 0 auto; background-color: #f9f9f9; box-shadow: 3px 3px 8px rgba(0,0,0,0.2); }
+        .instructions { font-size: 14px; color: #5d6b7a; margin-top: 10px; }
+        button { background-color: #4caf50; color: white; border: none; padding: 8px 15px; cursor: pointer; margin: 3px; }
+    </style>
+</head>
+<body>
+    <h1>FrogStep Music Maker</h1>
+    <canvas id="audioCanvas"></canvas>
+    <div class="instructions">Click the buttons to play notes. Tap the drumbeat button to start your tune! 🐸🎶</div>
+
+    <button onclick="playNote('c')">C4</button>
+    <button onclick="playNote('d')">D4</button>
+    <button onclick="playNote('e')">E4</button>
+    <button onclick="playNote('f')">F4</button>
+    <button onclick="playNote('g')">G4</button>
+    <button onclick="playNote('h')">A4</button>
+    <button onclick="playNote('i')">B4</button>
+
+    <button id="drumbeat" onclick="startTune()">Tap to Start 🐸</button>
+
+    <script>
+        let audioContext;
+        let isPlaying = false;
+        
+        function initAudio() {
+            if (!window.AudioContext) {
+                window.AudioContext = window.webkitAudioContext;
+            }
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playNote(noteKey) {
+            const noteMap = { 
+                'c': 60,    // C4
+                'd': 62,   // D4
+                'e': 64,   // E4
+                'f': 65,   // F4
+                'g': 67,   // G4
+                'h': 69,   // A4
+                'i': 71    // B4
+            };
+
+            if (noteMap[noteKey]) {
+                const note = noteMap[noteKey];
+
+                let oscillator = audioContext.createOscillator();
+                let gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = note;
+                gainNode.gain.value = 0.5; // Volume
+
+                // Play the note for a short duration
+                let playTime = 100; // milliseconds
+                setTimeout(() => {
+                    oscillator.stop();
+                }, playTime);
+            }
+        }
+
+        function startTune() {
+            if (!isPlaying) {
+                isPlaying = true;
+                document.getElementById('drumbeat').innerText = 'Tap to Continue 🐸';
+                
+                // Play a simple rhythm for the drumbeat
+                let beat1 = audioContext.createOscillator();
+                let gainNodeBeat = audioContext.createGain();
+
+                beat1.connect(gainNodeBeat);
+gainNodeBeat.connect(audioContext.destination);
+
+                beat1.frequency.value = 200; // Low-pitched drum sound
+                gainNodeBeat.gain.value = 0.3;
+
+                let playTimeBeat = 500; // 500ms for the beat
+                setTimeout(() => {
+                    beat1.stop();
+                    isPlaying = false;
+                    document.getElementById('drumbeat').innerText = 'Tap to Start 🐸';
+                }, playTimeBeat);
+            }
+        }
+
+        window.onload = function() {
+            initAudio();
+        };
+    </script>
+</body>
+</html>
