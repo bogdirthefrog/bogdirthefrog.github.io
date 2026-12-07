@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'">
+    <meta charset="UTF-8">
+    <title>FrogFlow</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; text-align: center; margin: 20px; }
+        canvas { border: 1px solid #ccc; display: block; margin: 0 auto; width: 500px; height: 300px; }
+        .instructions { font-size: 14px; color: #666; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>FrogFlow - Make Music with Your Taps!</h1>
+    <canvas id="audioCanvas"></canvas>
+    <div class="instructions">
+        Tap the canvas to play notes. Each tap creates a new note (like a frog croaking!).
+        Use your fingers or mouse.
+    </div>
+
+    <script>
+        const canvas = document.getElementById('audioCanvas');
+        const ctx = canvas.getContext('2d');
+        let audioContext = null;
+        let oscillatorNode = null;
+        let isPlaying = false;
+        
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function createOscillator() {
+            // Create a simple oscillator with 200ms duration
+            const oscillator = audioContext.createOscillator();
+            oscillator.type = 'sine';
+            oscillator.frequency.value = 440; // A4 note
+            oscillator.connect(audioContext.destination);
+            return oscillator;
+        }
+
+        function handleTap(event) {
+            if (!audioContext) initAudio();
+            
+            // Create a new oscillator for each tap
+            const oscillator = createOscillator();
+            
+            // Play the note (sine wave)
+            oscillator.start();
+            
+            // Add a visual effect to show the tap
+            ctx.fillStyle = 'blue';
+            const x = event.clientX - canvas.offsetLeft;
+            const y = event.clientY - canvas.offsetTop;
+            ctx.beginPath();
+            ctx.arc(x, y, 10, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Add event listener for tap events on the canvas
+        canvas.addEventListener('click', handleTap);
+    </script>
+</body>\n</html>
