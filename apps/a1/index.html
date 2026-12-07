@@ -11,7 +11,7 @@
 </head>
 <body>
     <h1>FrogStep Music Maker 🐸🎶</h1>
-    <div class="instructions">Click and drag notes on the timeline to make melodies! Release to play.</div>
+    <div class="instructions">Click and drag notes on the timeline to make melodies! Click a note to play it.</div>
 
     <canvas id="audioCanvas"></canvas>
 
@@ -79,7 +79,7 @@ gainNode.connect(audioContext.destination);
             }
         }
 
-        function handleNoteDrag(event) {
+        function handleNoteClick(event) {
             const rect = event.target.getBoundingClientRect();
             const x = event.clientX - rect.left;
             const y = event.clientY - rect.top;
@@ -96,17 +96,8 @@ gainNode.connect(audioContext.destination);
 
             if (timeIndex < 0 || timeIndex >= 20) return;
 
-            // Create a note element
-            const noteElement = document.createElement('div');
-            noteElement.className = 'note';
-            noteElement.style.left = `${x}px`;
-            noteElement.style.top = `${y}px`;
-            canvas.appendChild(noteElement);
-
-            // Add click event to note element for playback
-            noteElement.addEventListener('click', () => {
-                playNote(timeIndex % 3 === 0 ? 'c' : timeIndex % 3 === 1 ? 'd' : 'e', timeIndex);
-            });
+            // Play note at this time index
+            playNote(timeIndex % 3 === 0 ? 'c' : timeIndex % 3 === 1 ? 'd' : 'e', timeIndex);
         }
 
         function handlePlayButton() {
@@ -123,7 +114,7 @@ gainNode.connect(audioContext.destination);
             createTimeline();
 
             // Add click event to canvas for notes
-            canvas.addEventListener('click', handleNoteDrag);
+            canvas.addEventListener('click', handleNoteClick);
         }
 
         window.onload = function() {
