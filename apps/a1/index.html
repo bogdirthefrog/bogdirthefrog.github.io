@@ -11,7 +11,7 @@
 </head>
 <body>
     <h1>FrogStep Music Maker 🐸🎶</h1>
-    <div class="instructions">Click and drag notes on the timeline to make melodies! Click a note to play it.</div>
+    <div class="instructions">Click and drag notes on the timeline to make melodies! Click a step to play it.</div>
 
     <canvas id="audioCanvas"></canvas>
 
@@ -100,6 +100,31 @@ gainNode.connect(audioContext.destination);
             playNote(timeIndex % 3 === 0 ? 'c' : timeIndex % 3 === 1 ? 'd' : 'e', timeIndex);
         }
 
+        function handleStepClick(event) {
+            const rect = event.target.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            // Check if click is within the step grid
+            const canvas = document.getElementById('audioCanvas');
+            const canvasRect = canvas.getBoundingClientRect();
+
+            if (x < 0 || x > canvasRect.width || y < 0 || y > canvasRect.height) return;
+
+            // Find the step position
+            const stepWidth = Math.floor(canvasRect.width / 4);
+            const stepHeight = Math.floor(canvasRect.height / 3);
+            
+            const stepIndexX = Math.floor(x / stepWidth);
+            const stepIndexY = Math.floor(y / stepHeight);
+
+            if (stepIndexX < 0 || stepIndexX >= 4 || stepIndexY < 0 || stepIndexY >= 3) return;
+
+            // Play note based on position
+            const noteKey = ['c', 'd', 'e'][stepIndexX % 3];
+            playNote(noteKey, stepIndexY * 10 + stepIndexX);
+        }
+
         function handlePlayButton() {
             const canvas = document.getElementById('audioCanvas');
             if (!canvas) return;
@@ -113,8 +138,9 @@ gainNode.connect(audioContext.destination);
 
             createTimeline();
 
-            // Add click event to canvas for notes
+            // Add click event to canvas for both notes and steps
             canvas.addEventListener('click', handleNoteClick);
+            canvas.addEventListener('click', handleStepClick);
         }
 
         window.onload = function() {
