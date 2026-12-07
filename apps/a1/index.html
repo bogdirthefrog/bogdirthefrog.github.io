@@ -11,7 +11,7 @@
 </head>
 <body>
     <h1>FrogStep Music Maker 🐸🎶</h1>
-    <div class="instructions">Click and hold notes on the grid to make melodies! Release to play.</div>
+    <div class="instructions">Click and drag notes on the timeline to make melodies! Release to play.</div>
 
     <canvas id="audioCanvas"></canvas>
 
@@ -50,9 +50,9 @@ gainNode.connect(audioContext.destination);
             oscillator.start(startTimeInSec);
         }
 
-        function createGrid() {
-            const gridContainer = document.getElementById('audioCanvas');
-            if (!gridContainer) return;
+        function createTimeline() {
+            const canvas = document.getElementById('audioCanvas');
+            if (!canvas) return;
 
             // Clear previous notes
             const notes = document.querySelectorAll('.note');
@@ -60,22 +60,22 @@ gainNode.connect(audioContext.destination);
                 note.remove();
             }
 
-            // Create a 10x10 grid with 50px spacing
-            const gridSize = 300; // height and width in pixels
-            const cellSize = Math.floor(gridSize / 10);
+            // Create a timeline grid with 10 time units (each unit is 50ms)
+            const timelineWidth = 400; // pixels
+            const timeUnitSize = timelineWidth / 20;
+            
+            for (let i = 0; i < 20; i++) {
+                const x = i * timeUnitSize + 5;
+                const y = canvas.height / 2 - 10;
 
-            for (let row = 0; row < 10; row++) {
-                for (let col = 0; col < 10; col++) {
-                    const x = col * cellSize + 5;
-                    const y = row * cellSize + 5;
-
-                    // Create a note element
-                    const noteElement = document.createElement('div');
-                    noteElement.className = 'note';
-                    noteElement.style.left = `${x}px`;
-                    noteElement.style.top = `${y}px`;
-                    gridContainer.appendChild(noteElement);
-                }
+                // Draw a thin vertical line at each time unit
+                const lineElement = document.createElement('div');
+                lineElement.className = 'timeline-line';
+                lineElement.style.left = `${x}px`;
+                lineElement.style.top = `${y}px`;
+                lineElement.style.width = '1px';
+                lineElement.style.height = '20px';
+                canvas.appendChild(lineElement);
             }
         }
 
@@ -84,31 +84,29 @@ gainNode.connect(audioContext.destination);
             const x = event.clientX - rect.left;
             const y = event.clientY - rect.top;
 
-            // Check if click is within grid
-            const grid = document.getElementById('audioCanvas');
-            const gridRect = grid.getBoundingClientRect();
+            // Check if click is within the timeline
+            const canvas = document.getElementById('audioCanvas');
+            const canvasRect = canvas.getBoundingClientRect();
             
-            if (x < 0 || x > gridRect.width || y < 0 || y > gridRect.height) return;
+            if (x < 0 || x > canvasRect.width || y < 0 || y > canvasRect.height) return;
 
-            // Find the cell
-            const cellSize = Math.floor(gridRect.width / 10);
-            const row = Math.floor(y / cellSize);
-            const col = Math.floor(x / cellSize);
+            // Find the time unit
+            const timeUnitSize = Math.floor(canvasRect.width / 20);
+            const timeIndex = Math.floor(x / timeUnitSize);
 
-            if (row < 0 || row >= 10 || col < 0 || col >= 10) return;
+            if (timeIndex < 0 || timeIndex >= 20) return;
 
             // Create a note element
             const noteElement = document.createElement('div');
             noteElement.className = 'note';
-            noteElement.style.left = `${col * cellSize + 5}px`;
-            noteElement.style.top = `${row * cellSize + 5}px`;
+            noteElement.style.left = `${x}px`;
+            noteElement.style.top = `${y}px`;
+            canvas.appendChild(noteElement);
 
-            // Add click event to note element
+            // Add click event to note element for playback
             noteElement.addEventListener('click', () => {
-                playNote(col % 3 === 0 ? 'c' : col % 3 === 1 ? 'd' : 'e', row);
+                playNote(timeIndex % 3 === 0 ? 'c' : timeIndex % 3 === 1 ? 'd' : 'e', timeIndex);
             });
-
-            grid.appendChild(noteElement);
         }
 
         function handlePlayButton() {
@@ -122,7 +120,7 @@ gainNode.connect(audioContext.destination);
 
             initAudio();
 
-            createGrid();
+            createTimeline();
 
             // Add click event to canvas for notes
             canvas.addEventListener('click', handleNoteDrag);
