@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'">
+    <meta charset="UTF-8">
+    <title>FrogSquid: Simple Step Sequencer</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f0f7ff; padding: 20px; }
+        canvas { border: 1px solid #333; margin-top: 10px; display: block; width: 400px; height: 150px; }
+        .controls { text-align: center; margin-bottom: 10px; }
+        button, input { padding: 8px; margin: 2px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <h1>FrogSquid: Simple Step Sequencer</h1>
+    <p>Click the buttons to play steps. Drag the slider to change tempo (bpm).</p>
+    
+    <div class="controls">
+        <label for="tempo">Tempo:</label>
+        <input type="range" id="tempo" min="60" max="240" value="120">
+        <span id="tempo-value">120 bpm</span>
+    </div>
+
+    <canvas id="audioCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('audioCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Web Audio API setup
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        let oscillatorNodes = [];
+        let isPlaying = false;
+        let currentStep = 0;
+        let steps = [false, false, false, false]; // Step array for 4 steps
+        
+        const stepWidth = canvas.width / 4;
+        
+        function drawSteps() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#2e8b57';
+            
+            // Draw the steps
+            for (let i = 0; i < 4; i++) {
+                const x = i * stepWidth;
+                if (steps[i]) {
+                    ctx.fillRect(x, 10, stepWidth - 2, canvas.height - 20);
+                }
+            }
+        }
+
+        function playStep(stepIndex) {
+            // Create oscillator for each step
+            const oscillator = audioContext.createOscillator();
+            oscillator.frequency.value = 440; // A4 note
+            oscillator.connect(audioContext.destination);
+            
+            if (!isPlaying) { isPlaying = true; }
+        }
+
+        function start() {
+            drawSteps();
+            const tempoValue = document.getElementById('tempo').value;
+            let bpm = parseInt(tempoValue);
+            const beatsPerMinute = bpm;
+            
+            // Set the step duration based on BPM
+            const stepDurationMs = (60000 / bpm) * 4; // 1 beat per step
+            
+            // Create a loop to play steps
+            let startTime = Date.now();
+            function update() {
+                if (!isPlaying) return;
+                const currentTime = Date.now();
+                const elapsedMs = currentTime - startTime;
+                
+                // Play the next step when time is up
+                if (elapsedMs >= stepDurationMs) {
+                    currentStep = (currentStep + 1) % steps.length;
+                    playStep(currentStep);
+                    startTime = Date.now();
+                }
+            }
+            setInterval(update, 20);
+        }
+
+        // Add event listeners for the buttons
+        document.getElementById('tempo').addEventListener('input', function() {
+            const tempoValue = this.value;
+            document.getElementById('tempo-value').textContent = `${tempoValue} bpm`;
+        });
+
+        // Draw steps and start the sequencer
+        drawSteps();
+        
+        // Start button
+        const playButton = document.createElement('button');
+        playButton.textContent = 'Play';
+        playButton.addEventListener('click', function() {
+            isPlaying = true;
+            start();
+        });
+
+        document.body.appendChild(playButton);
+    </script>
+</body>
+</html>
