@@ -12,7 +12,7 @@
 <body>
     <h1>FrogStep Music Maker</h1>
     <canvas id="audioCanvas"></canvas>
-    <div class="instructions">Click the buttons to play notes. Hold to create a melody! Tap the drumbeat button to start your tune 🐸🎶</div>
+    <div class="instructions">Click the buttons to play notes. Hold to create a melody! Tap the screen to make sounds bounce off walls 🐸🎶</div>
 
     <button onclick="playNote('c')">C4</button>
     <button onclick="playNote('d')">D4</button>
@@ -22,12 +22,9 @@
     <button onclick="playNote('h')">A4</button>
     <button onclick="playNote('i')">B4</button>
 
-    <button id="drumbeat" onclick="startTune()">Tap to Start 🐸</button>
-
     <script>
         let audioContext;
         let isPlaying = false;
-        let activeNote = null;
         const noteMap = { 
             'c': 60,    // C4
             'd': 62,   // D4
@@ -63,65 +60,38 @@ gainNode.connect(audioContext.destination);
             oscillator.start();
             setTimeout(() => {
                 oscillator.stop();
-                activeNote = null;
             }, playTime);
         }
 
-        function startTune() {
-            if (!isPlaying) {
-                isPlaying = true;
-                document.getElementById('drumbeat').innerText = 'Tap to Continue 🐸';
+        function handleCanvasClick(event) {
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
 
-                // Play a simple rhythm for the drumbeat
-                let beat1 = audioContext.createOscillator();
-                let gainNodeBeat = audioContext.createGain();
+            // Create a simple bounce effect with walls at 0 and 500px (width)
+            let wallX1 = 0, wallX2 = 500;
+            let wallY1 = 0, wallY2 = 150;
 
-                beat1.connect(gainNodeBeat);
-gainNodeBeat.connect(audioContext.destination);
+            // Check if click is near the edge to bounce off walls
+            const dx = x - wallX1 > 0 ? (x - wallX1) : (wallX2 - x);
+            const dy = y - wallY1 > 0 ? (y - wallY1) : (wallY2 - y);
 
-                beat1.frequency.value = 200; // Low-pitched drum sound
-                gainNodeBeat.gain.value = 0.3;
-
-                let playTimeBeat = 500; // 500ms for the beat
-                beat1.start();
-                setTimeout(() => {
-                    beat1.stop();
-                    isPlaying = false;
-                    document.getElementById('drumbeat').innerText = 'Tap to Start 🐸';
-                }, playTimeBeat);
+            // Play a note based on position
+            if (dx < 50 && dy < 30) {
+                playNote('c');
+            } else if (dx > 450 && dy < 30) {
+                playNote('d');
             }
         }
 
-        // Handle click events on buttons to stop music when clicked away
-        function handleMouseClick(event) {
-            if (isPlaying && event.target.tagName !== 'BUTTON') {
-                isPlaying = false;
-                document.getElementById('drumbeat').innerText = 'Tap to Start 🐸';
-                activeNote = null;
-            }
-        }
+        const canvas = document.getElementById('audioCanvas');
+        canvas.width = 500;
+        canvas.height = 150;
 
-        // Add a step sequencer feature: click and hold to create melodies
-        let steps = [];
-        const stepWidth = 40; // pixels for each step
-        let currentStep = -1;
-
-        function addStep() {
-            if (currentStep < 7) { // 8 possible steps
-                const stepIndex = currentStep;
-                currentStep++;
-                steps.push(stepIndex);
-                playNote(steps[stepIndex]);
-            }
-        }
-
+        // Add a small bounce effect for the click
         window.onload = function() {
             initAudio();
-            document.addEventListener('click', handleMouseClick);
-            // Add step sequencer functionality
-            const canvas = document.getElementById('audioCanvas');
-            canvas.width = 500;
-            canvas.height = 150;
+            canvas.addEventListener('click', handleCanvasClick);
         };
     </script>
 </body>
