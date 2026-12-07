@@ -12,27 +12,18 @@
 <body>
     <h1>FrogStep Music Maker</h1>
     <canvas id="audioCanvas"></canvas>
-    <div class="instructions">Click the buttons to play notes. Hold to create a melody! Tap the screen to make sounds bounce off walls 🐸🎶</div>
-
-    <button onclick="playNote('c')">C4</button>
-    <button onclick="playNote('d')">D4</button>
-    <button onclick="playNote('e')">E4</button>
-    <button onclick="playNote('f')">F4</button>
-    <button onclick="playNote('g')">G4</button>
-    <button onclick="playNote('h')">A4</button>
-    <button onclick="playNote('i')">B4</button>
+    <div class="instructions">Tap the canvas to play notes! Hold for melody 🐸🎶</div>
 
     <script>
         let audioContext;
-        let isPlaying = false;
         const noteMap = { 
-            'c': 60,    // C4
-            'd': 62,   // D4
-            'e': 64,   // E4
-            'f': 65,   // F4
-            'g': 67,   // G4
-            'h': 69,   // A4
-            'i': 71    // B4
+            'c': 60,   // C4
+            'd': 62,  // D4
+            'e': 64,  // E4
+            'f': 65,  // F4
+            'g': 67,  // G4
+            'h': 69,  // A4
+            'i': 71   // B4
         };
 
         function initAudio() {
@@ -68,19 +59,15 @@ gainNode.connect(audioContext.destination);
             const x = event.clientX - rect.left;
             const y = event.clientY - rect.top;
 
-            // Create a simple bounce effect with walls at 0 and 500px (width)
-            let wallX1 = 0, wallX2 = 500;
-            let wallY1 = 0, wallY2 = 150;
-
-            // Check if click is near the edge to bounce off walls
-            const dx = x - wallX1 > 0 ? (x - wallX1) : (wallX2 - x);
-            const dy = y - wallY1 > 0 ? (y - wallY1) : (wallY2 - y);
-
-            // Play a note based on position
-            if (dx < 50 && dy < 30) {
-                playNote('c');
-            } else if (dx > 450 && dy < 30) {
-                playNote('d');
+            // Check if click is near the top edge to play a note
+            if (y < 30 && (x > 50 || x < 450)) {
+                let noteKey = 'c';
+                if (x < 250) { 
+                    noteKey = 'd'; // Left side: D4
+                } else {
+                    noteKey = 'e'; // Right side: E4
+                }
+                playNote(noteKey);
             }
         }
 
@@ -88,7 +75,6 @@ gainNode.connect(audioContext.destination);
         canvas.width = 500;
         canvas.height = 150;
 
-        // Add a small bounce effect for the click
         window.onload = function() {
             initAudio();
             canvas.addEventListener('click', handleCanvasClick);
