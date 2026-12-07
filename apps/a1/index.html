@@ -126,24 +126,6 @@ gainNode.connect(audioContext.destination);
             playNote(noteKey, stepIndexY * 10 + stepIndexX);
         }
 
-        function handleSequencer() {
-            const canvas = document.getElementById('audioCanvas');
-            if (!canvas) return;
-
-            // Clear previous notes and reset audio context
-            if (audioContext) {
-                audioContext.close();
-            }
-
-            initAudio();
-
-            createTimeline();
-
-            // Add click event to canvas for both steps and timeline
-            canvas.addEventListener('click', handleNoteClick);
-            canvas.addEventListener('click', handleStepClick);
-        }
-
         function handlePlayButton() {
             const canvas = document.getElementById('audioCanvas');
             if (!canvas) return;
@@ -158,8 +140,28 @@ gainNode.connect(audioContext.destination);
             createTimeline();
 
             // Add click event to canvas for both steps and timeline
-            canvas.addEventListener('click', handleNoteClick);
-            canvas.addEventListener('click', handleStepClick);
+            const canvasElement = document.getElementById('audioCanvas');
+            canvasElement.addEventListener('click', handleNoteClick);
+            canvasElement.addEventListener('click', handleStepClick);
+        }
+
+        function handleSequencer() {
+            const canvas = document.getElementById('audioCanvas');
+            if (!canvas) return;
+
+            // Clear previous notes and reset audio context
+            if (audioContext) {
+                audioContext.close();
+            }
+
+            initAudio();
+
+            createTimeline();
+
+            // Add click event to canvas for both steps and timeline
+            const canvasElement = document.getElementById('audioCanvas');
+            canvasElement.addEventListener('click', handleNoteClick);
+            canvasElement.addEventListener('click', handleStepClick);
         }
 
         window.onload = function() {
