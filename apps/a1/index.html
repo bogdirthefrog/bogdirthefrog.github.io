@@ -1,18 +1,19 @@
 <!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'">
-    <title>FrogStep Music Maker</title>
+    <title>FrogStep Music Maker 🐸🎶</title>
     <style>
         body { background: #e0f7e8; font-family: 'Arial', sans-serif; text-align: center; margin: 20px; }
-        canvas { display: block; width: 500px; height: 150px; border-radius: 10px; margin: 0 auto; background-color: #f9f9f9; box-shadow: 3px 3px 8px rgba(0,0,0,0.2); }
+        canvas { display: block; width: 500px; height: 300px; border-radius: 10px; margin: 0 auto; background-color: #f9f9f9; box-shadow: 3px 3px 8px rgba(0,0,0,0.2); }
         .instructions { font-size: 14px; color: #5d6b7a; margin-top: 10px; }
         button { background-color: #4caf50; color: white; border: none; padding: 8px 15px; cursor: pointer; margin: 3px; }
     </style>
 </head>
 <body>
-    <h1>FrogStep Music Maker</h1>
+    <h1>FrogStep Music Maker 🐸🎶</h1>
+    <div class="instructions">Click and hold notes on the grid to make melodies! Release to play.</div>
+
     <canvas id="audioCanvas"></canvas>
-    <div class="instructions">Tap the canvas to play notes! Hold for melodies 🐸🎶</div>
 
     <button id="playButton">Play Now!</button>
 
@@ -31,7 +32,7 @@
             audioContext = new (window.AudioContext || window.webkitAudioContext)();
         }
 
-        function playNote(noteKey) {
+        function playNote(noteKey, startTime) {
             const note = noteMap[noteKey];
             if (!note) { return; }
 
@@ -45,46 +46,90 @@ gainNode.connect(audioContext.destination);
             gainNode.gain.value = 0.5; // Volume
 
             const playTime = 100; // milliseconds
-            let startTime = audioContext.currentTime;
-            oscillator.start();
+            let startTimeInSec = audioContext.currentTime + (startTime / 1000);
+            oscillator.start(startTimeInSec);
         }
 
-        function handleCanvasClick(event) {
-            const rect = canvas.getBoundingClientRect();
+        function createGrid() {
+            const gridContainer = document.getElementById('audioCanvas');
+            if (!gridContainer) return;
+
+            // Clear previous notes
+            const notes = document.querySelectorAll('.note');
+            for (let note of notes) {
+                note.remove();
+            }
+
+            // Create a 10x10 grid with 50px spacing
+            const gridSize = 300; // height and width in pixels
+            const cellSize = Math.floor(gridSize / 10);
+
+            for (let row = 0; row < 10; row++) {
+                for (let col = 0; col < 10; col++) {
+                    const x = col * cellSize + 5;
+                    const y = row * cellSize + 5;
+
+                    // Create a note element
+                    const noteElement = document.createElement('div');
+                    noteElement.className = 'note';
+                    noteElement.style.left = `${x}px`;
+                    noteElement.style.top = `${y}px`;
+                    gridContainer.appendChild(noteElement);
+                }
+            }
+        }
+
+        function handleNoteDrag(event) {
+            const rect = event.target.getBoundingClientRect();
             const x = event.clientX - rect.left;
             const y = event.clientY - rect.top;
 
-            // Check if click is near the top edge to play a note
-            if (y < 30 && (x > 50 || x < 450)) {
-                let noteKey = 'c';
-                if (x < 250) { 
-                    noteKey = 'd'; // Left side: D4
-                } else {
-                    noteKey = 'e'; // Right side: E4
-                }
-                playNote(noteKey);
-            }
+            // Check if click is within grid
+            const grid = document.getElementById('audioCanvas');
+            const gridRect = grid.getBoundingClientRect();
+            
+            if (x < 0 || x > gridRect.width || y < 0 || y > gridRect.height) return;
+
+            // Find the cell
+            const cellSize = Math.floor(gridRect.width / 10);
+            const row = Math.floor(y / cellSize);
+            const col = Math.floor(x / cellSize);
+
+            if (row < 0 || row >= 10 || col < 0 || col >= 10) return;
+
+            // Create a note element
+            const noteElement = document.createElement('div');
+            noteElement.className = 'note';
+            noteElement.style.left = `${col * cellSize + 5}px`;
+            noteElement.style.top = `${row * cellSize + 5}px`;
+
+            // Add click event to note element
+            noteElement.addEventListener('click', () => {
+                playNote(col % 3 === 0 ? 'c' : col % 3 === 1 ? 'd' : 'e', row);
+            });
+
+            grid.appendChild(noteElement);
         }
 
         function handlePlayButton() {
             const canvas = document.getElementById('audioCanvas');
             if (!canvas) return;
-            
+
             // Clear previous notes and reset the audio context
-            audioContext.close();
+            if (audioContext) {
+                audioContext.close();
+            }
+
             initAudio();
+
+            createGrid();
 
             // Add click event to canvas for notes
-            canvas.addEventListener('click', handleCanvasClick);
+            canvas.addEventListener('click', handleNoteDrag);
         }
 
-        const canvas = document.getElementById('audioCanvas');
-canvas.width = 500;
-canvas.height = 150;
-
         window.onload = function() {
-            initAudio();
-            handlePlayButton(); // Initialize the play button
+            handlePlayButton();
         };
     </script>
 </body>
