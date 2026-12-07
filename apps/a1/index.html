@@ -6,7 +6,7 @@
         body { background: #e0f7e8; font-family: 'Arial', sans-serif; text-align: center; margin: 20px; }
         canvas { display: block; width: 500px; height: 150px; border-radius: 10px; margin: 0 auto; background-color: #f9f9f9; box-shadow: 3px 3px 8px rgba(0,0,0,0.2); }
         .instructions { font-size: 14px; color: #5d6b7a; margin-top: 10px; }
-        button { background-color: #4caf50; color: white; border: none; padding: 8px 15px; cursor: pointer; margin: 3px; }
+        button { background-color: #4caf50; color: white; border: none; padding: 8px 15px; cursor: pointer; margin: 3px; } 
     </style>
 </head>
 <body>
@@ -62,9 +62,7 @@ gainNode.connect(audioContext.destination);
 
             // Play the note for a short duration
             let playTime = 100; // milliseconds
-            const source = audioContext.createOscillator();
-            source.connect(gainNode);
-            source.start(0);
+            oscillator.start();
             setTimeout(() => {
                 oscillator.stop();
                 activeNote = null;
@@ -87,7 +85,7 @@ gainNodeBeat.connect(audioContext.destination);
                 gainNodeBeat.gain.value = 0.3;
 
                 let playTimeBeat = 500; // 500ms for the beat
-                beat1.start(0);
+                beat1.start();
                 setTimeout(() => {
                     beat1.stop();
                     isPlaying = false;
