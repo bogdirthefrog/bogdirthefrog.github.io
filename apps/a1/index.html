@@ -64,23 +64,6 @@ gainNode.connect(audioContext.destination);
             }
         }
 
-        function handleCanvasMouseOver(event) {
-            const rect = canvas.getBoundingClientRect();
-            const x = event.clientX - rect.left;
-            const y = event.clientY - rect.top;
-
-            // Check if mouse is over the canvas to start holding
-            if (y < 30 && (x > 50 || x < 450)) {
-                let noteKey = 'c';
-                if (x < 250) { 
-                    noteKey = 'd'; // Left side: D4
-                } else {
-                    noteKey = 'e'; // Right side: E4
-                }
-                playNote(noteKey);
-            }
-        }
-
         const canvas = document.getElementById('audioCanvas');
 canvas.width = 500;
 canvas.height = 150;
@@ -88,7 +71,6 @@ canvas.height = 150;
         window.onload = function() {
             initAudio();
             canvas.addEventListener('click', handleCanvasClick);
-            canvas.addEventListener('mouseover', handleCanvasMouseOver);
         };
     </script>
 </body>
