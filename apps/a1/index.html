@@ -12,7 +12,9 @@
 <body>
     <h1>FrogStep Music Maker</h1>
     <canvas id="audioCanvas"></canvas>
-    <div class="instructions">Tap to play notes! Hold to make melodies 🐸🎶</div>
+    <div class="instructions">Tap the canvas to play notes! Hold for melodies 🐸🎶</div>
+
+    <button id="playButton">Play Now!</button>
 
     <script>
         let audioContext;
@@ -64,13 +66,25 @@ gainNode.connect(audioContext.destination);
             }
         }
 
+        function handlePlayButton() {
+            const canvas = document.getElementById('audioCanvas');
+            if (!canvas) return;
+            
+            // Clear previous notes and reset the audio context
+            audioContext.close();
+            initAudio();
+
+            // Add click event to canvas for notes
+            canvas.addEventListener('click', handleCanvasClick);
+        }
+
         const canvas = document.getElementById('audioCanvas');
 canvas.width = 500;
 canvas.height = 150;
 
         window.onload = function() {
             initAudio();
-            canvas.addEventListener('click', handleCanvasClick);
+            handlePlayButton(); // Initialize the play button
         };
     </script>
 </body>
