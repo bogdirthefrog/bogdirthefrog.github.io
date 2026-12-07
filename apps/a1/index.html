@@ -54,7 +54,7 @@ gainNode.connect(audioContext.destination);
             const canvas = document.getElementById('audioCanvas');
             if (!canvas) return;
 
-            // Clear previous notes
+            // Clear previous notes and reset timeline
             const notes = document.querySelectorAll('.note');
             for (let note of notes) {
                 note.remove();
