@@ -11,12 +11,11 @@
 </head>
 <body>
     <h1>FrogStep Music Maker 🐸🎶</h1>
-    <div class="instructions">Tap the steps to play rhythms! Drag notes to timeline.</div>
+    <div class="instructions">Tap the steps to play rhythms! Click the button below to hear your sequence.</div>
 
     <canvas id="audioCanvas"></canvas>
 
-    <button id="playButton">Play Now!</button>
-    <button id="sequencerButton" style="margin-left: 10px;">Start Sequencer</button>
+    <button id="playButton" style="width: 200px;">Play Your Sequence!</button>
 
     <script>
         let audioContext;
@@ -145,28 +144,16 @@ gainNode.connect(audioContext.destination);
             canvasElement.addEventListener('click', handleStepClick);
         }
 
-        function handleSequencer() {
-            const canvas = document.getElementById('audioCanvas');
-            if (!canvas) return;
-
-            // Clear previous notes and reset audio context
-            if (audioContext) {
-                audioContext.close();
-            }
-
-            initAudio();
-
-            createTimeline();
-
-            // Add click event to canvas for both steps and timeline
-            const canvasElement = document.getElementById('audioCanvas');
-            canvasElement.addEventListener('click', handleNoteClick);
-            canvasElement.addEventListener('click', handleStepClick);
-        }
-
         window.onload = function() {
             handlePlayButton();
-            document.getElementById('sequencerButton').addEventListener('click', handleSequencer);
+            document.getElementById('playButton').addEventListener('click', () => { 
+                // Play the sequence when button is clicked
+                if (audioContext) { audioContext.close(); } 
+                initAudio();
+                createTimeline();
+                canvasElement.addEventListener('click', handleNoteClick);
+                canvasElement.addEventListener('click', handleStepClick);
+            });
         };
     </script>
 </body>
