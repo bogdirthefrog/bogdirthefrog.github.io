@@ -104,15 +104,6 @@ gainNode.connect(audioContext.destination);
             playNote(timeIndex % 3 === 0 ? 'c' : timeIndex % 3 === 1 ? 'd' : 'e', timeIndex);
         }
 
-        function handlePianoKeyClick(event, key) {
-            const rect = event.target.getBoundingClientRect();
-            const x = event.clientX - rect.left;
-            const y = event.clientY - rect.top;
-
-            // Play note for piano key
-            playNote(key, 0);
-        }
-
         function handlePlayButton() {
             if (audioContext) {
                 audioContext.close();
@@ -144,6 +135,10 @@ gainNode.connect(audioContext.destination);
                 pianoKeysContainer.appendChild(keyElement);
                 keyIndex++;
             }
+        }
+
+        function handlePianoKeyClick(event, key) {
+            playNote(key, 0);
         }
 
         window.onload = function() {
