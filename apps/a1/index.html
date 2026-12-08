@@ -130,31 +130,23 @@ gainNode.connect(audioContext.destination);
                 const keyElement = document.createElement('div');
                 keyElement.className = 'piano-key';
                 keyElement.textContent = pianoKeys[keyIndex];
-                keyElement.addEventListener('click', () => handlePianoKeyClick(event, pianoKeys[keyIndex]));
+                keyElement.addEventListener('click', () => handlePianoKeyClick(keyElement, pianoKeys[keyIndex]));
 
                 pianoKeysContainer.appendChild(keyElement);
                 keyIndex++;
             }
         }
 
-        function handlePianoKeyClick(event, key) {
+        function handlePianoKeyClick(element, key) {
             playNote(key, 0);
         }
 
-        window.onload = function() {
-            handlePlayButton();
-            document.getElementById('playButton').addEventListener('click', () => { 
-                if (audioContext) {
-                    audioContext.close();
-                }
-                initAudio();
-                createTimeline();
-                const canvasElement = document.getElementById('audioCanvas');
-                canvasElement.addEventListener('click', handleNoteClick);
-            });
+        window.onload = () => {
+            const playButton = document.getElementById('playButton');
+            playButton.addEventListener('click', handlePlayButton);
 
             // Add piano keys when clicked on play button
-            document.getElementById('playButton').addEventListener('click', () => {
+            playButton.addEventListener('click', () => {
                 setupPiano();
                 document.getElementById('pianoKeys').style.display = 'block';
             });
