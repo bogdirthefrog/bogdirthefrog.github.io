@@ -147,7 +147,6 @@ gainNode.connect(audioContext.destination);
         window.onload = function() {
             handlePlayButton();
             document.getElementById('playButton').addEventListener('click', () => { 
-                // Play the sequence when button is clicked
                 if (audioContext) {
                     audioContext.close();
                     initAudio();
