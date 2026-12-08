@@ -10,8 +10,6 @@
         .step-sequence { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
         .step { width: 40px; height: 40px; border-radius: 5px; background-color: #f5f5f5; cursor: pointer; transition: all 0.2s ease; }
         .step.active { background-color: #4caf50; color: white; } 
-        .piano-key { display: inline-block; width: 30px; height: 60px; background-color: #f5f5f5; border-radius: 4px; text-align: center; line-height: 50px; margin: 2px; cursor: pointer; }
-        .piano-key:hover { background-color: #e8f5e9; }
     </style>
 </head>
 <body>
@@ -21,8 +19,6 @@
     <canvas id="audioCanvas"></canvas>
 
     <button id="playButton">Play Your Sequence!</button>
-
-    <div id="stepSequence" style="display: none; margin-top: 10px;"></div>
 
     <script>
         let audioContext = null;
@@ -62,27 +58,31 @@ gainNode.connect(audioContext.destination);
             if (!canvas) return;
 
             // Clear previous notes and reset timeline
-            const notes = document.querySelectorAll('.note');
-            for (let note of notes) {
-                note.remove();
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw a grid with time units (50ms each)
+            const timeUnits = 20; // 20 time units for the timeline
+            const unitWidth = canvas.width / timeUnits;
+            const lineY = canvas.height - 130; // Bottom of the timeline
+
+            // Draw vertical lines at each time unit
+            for (let i = 0; i < timeUnits; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * unitWidth, lineY);
+                ctx.lineTo(i * unitWidth, lineY + 40);
+                ctx.strokeStyle = '#385f6c';
+                ctx.lineWidth = 1;
+                ctx.stroke();
             }
 
-            // Create a timeline grid with 20 time units (each unit is 50ms)
-            const timelineWidth = canvas.width;
-            const timeUnitSize = timelineWidth / 20;
-
-            for (let i = 0; i < 20; i++) {
-                const x = i * timeUnitSize + 5;
-                const y = canvas.height - 130; // Adjusted to be at the bottom of the canvas
-
-                // Draw a thin vertical line at each time unit
-                const lineElement = document.createElement('div');
-                lineElement.className = 'timeline-line';
-                lineElement.style.left = `${x}px`;
-                lineElement.style.top = `${y}px`;
-                lineElement.style.width = '1px';
-                lineElement.style.height = '40px'; // Adjusted height
-                canvas.appendChild(lineElement);
+            // Draw a timeline label at the bottom
+            ctx.font = '12px Arial';
+            ctx.fillStyle = '#385f6c';
+            ctx.textAlign = 'center';
+            for (let i = 0; i < timeUnits; i++) {
+                const x = i * unitWidth + unitWidth / 2;
+                ctx.fillText(`${i}`, x, lineY + 18);
             }
         }
 
@@ -119,42 +119,18 @@ gainNode.connect(audioContext.destination);
 
             initAudio();
 
+            // Create the timeline and step sequence on click
+            const canvas = document.getElementById('audioCanvas');
             createTimeline();
 
-            // Add click event to canvas for timeline and step sequence
-            const canvasElement = document.getElementById('audioCanvas');
-            canvasElement.addEventListener('click', handleStepClick);
-        }
+            // Add event listeners for clicks to the canvas
+            canvas.addEventListener('click', (event) => {
+                handleStepClick(event);
+                drawCurrentSequence();
+            });
 
-        function setupPiano() {
-            const pianoKeysContainer = document.getElementById('pianoKeys');
-            if (!pianoKeysContainer) return;
-
-            // Create piano keys (C, D, E)
-            const pianoKeys = ['c', 'd', 'e'];
-            let keyIndex = 0;
-
-            for (let i = 0; i < 3; i++) {
-                const keyElement = document.createElement('div');
-                keyElement.className = 'piano-key';
-                keyElement.textContent = pianoKeys[keyIndex];
-                keyElement.addEventListener('click', () => handlePianoKeyClick(keyElement, pianoKeys[keyIndex]));
-
-                // Add to the container
-                document.body.appendChild(keyElement);
-                keyIndex++;
-            }
-        }
-
-        function handlePianoKeyClick(element, key) {
-            playNote(key, 0);
-        }
-
-        window.onload = () => {
+            // Create step sequence when clicked on play button
             const playButton = document.getElementById('playButton');
-            playButton.addEventListener('click', handlePlayButton);
-
-            // Add step sequence when clicked on play button
             playButton.addEventListener('click', () => {
                 const stepSequenceElement = document.createElement('div');
                 stepSequenceElement.id = 'stepSequence';
@@ -170,6 +146,21 @@ gainNode.connect(audioContext.destination);
 
                 document.getElementById('stepSequence').style.display = 'block';
             });
+        }
+
+        function drawCurrentSequence() {
+            const canvas = document.getElementById('audioCanvas');
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            // Clear the timeline
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            createTimeline();
+        }
+
+        window.onload = () => {
+            document.getElementById('playButton').addEventListener('click', handlePlayButton);
         };
     </script>
 </body>
