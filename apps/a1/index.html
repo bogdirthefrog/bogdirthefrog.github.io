@@ -118,33 +118,24 @@ gainNode.connect(audioContext.destination);
 
             initAudio();
 
-            // Create the timeline and step sequence on click
+            // Clear the canvas and create timeline
             const canvas = document.getElementById('audioCanvas');
             createTimeline();
 
-            // Add event listeners for clicks to the canvas
-            canvas.addEventListener('click', (event) => {
-                handleStepClick(event);
-                drawCurrentSequence();
-            });
-
             // Create step sequence when clicked on play button
-            const playButton = document.getElementById('playButton');
-            playButton.addEventListener('click', () => {
-                const stepSequenceElement = document.createElement('div');
-                stepSequenceElement.id = 'stepSequence';
-                stepSequenceElement.className = 'step-sequence';
+            const stepSequenceElement = document.createElement('div');
+            stepSequenceElement.id = 'stepSequence';
+            stepSequenceElement.className = 'step-sequence';
 
-                for (let i = 0; i < 16; i++) { // Create 16 steps
-                    const step = document.createElement('div');
-                    step.className = 'step';
-                    step.textContent = `#${i + 1}`;
-                    step.addEventListener('click', handleStepClick);
-                    stepSequenceElement.appendChild(step);
-                }
+            for (let i = 0; i < 16; i++) { // Create 16 steps
+                const step = document.createElement('div');
+                step.className = 'step';
+                step.textContent = `#${i + 1}`;
+                step.addEventListener('click', handleStepClick);
+                stepSequenceElement.appendChild(step);
+            }
 
-                document.getElementById('stepSequence').style.display = 'block';
-            });
+            document.getElementById('stepCanvas').style.display = 'block'; // This line was previously incorrect
         }
 
         function drawCurrentSequence() {
