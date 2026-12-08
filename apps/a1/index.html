@@ -140,7 +140,8 @@ gainNode.connect(audioContext.destination);
                 keyElement.textContent = pianoKeys[keyIndex];
                 keyElement.addEventListener('click', () => handlePianoKeyClick(keyElement, pianoKeys[keyIndex]));
 
-                pianoKeysContainer.appendChild(keyElement);
+                // Add to the container
+                document.body.appendChild(keyElement);
                 keyIndex++;
             }
         }
