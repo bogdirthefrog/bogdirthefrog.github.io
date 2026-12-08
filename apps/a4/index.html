@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; connect-src 'none'">
+    <meta charset="UTF-8">
+    <title>FrogTune - Simple Step Sequencer</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f0f7ff; padding: 20px; }
+        canvas { display: block; margin: 15px auto; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .controls { text-align: center; padding: 10px; background-color: #e3f2fd; border-radius: 5px; margin-top: 10px; }
+        button { background-color: #4caf50; color: white; border: none; padding: 8px 16px; cursor: pointer; font-size: 14px; margin: 3px; }
+        button:hover { background-color: #45a049; }
+        .instructions { text-align: center; font-style: italic; color: #555; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <h1>FrogTune - Simple Step Sequencer</h1>
+    <canvas id="audioCanvas" width="480" height="240"></canvas>
+    
+    <div class="controls">
+        <button onclick="startSequencer()">Start</button>
+        <button onclick="stopSequencer()">Stop</button>
+        <button onclick="clearAll()">Clear</button>
+        <label for="stepsInput">Steps:</label>
+        <input type="range" id="stepsInput" min="1" max="8" value="4">
+    </div>
+
+    <p class="instructions">Drag the sliders to set notes. Click Start to play your sequence.</p>
+
+    <script>
+        const canvas = document.getElementById('audioCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let audioContext, oscillatorNode, analyserNode;
+        let isPlaying = false;
+        let steps = [0, 0, 0, 0]; // Default: no notes
+        let stepLength = 100; // milliseconds per step
+        const noteFrequencies = {
+            'C': 261.63,
+            'D': 293.66,
+            'E': 329.63,
+            'F': 349.23,
+            'G': 392.00,
+            'A': 440.00,
+            'B': 493.88
+        };
+
+        function startSequencer() {
+            if (!isPlaying) {
+                isPlaying = true;
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Create oscillator for each step
+                const notes = []; // Will hold the oscillators
+                let currentStep = 0;
+
+                function playStep(stepIndex, note) {
+                    if (note === 0) return;
+                    const frequency = noteFrequencies[note];
+                    const oscillator = audioContext.createOscillator();
+                    oscillator.frequency.value = frequency;
+                    oscillator.connect(audioContext.destination);
+                    oscillator.start();
+
+                    // Play the next step after delay
+                    setTimeout(() => {
+                        playStep(currentStep + 1, steps[currentStep + 1]);
+                    }, stepLength);
+                }
+
+                // Start playing from first step
+                playStep(0, steps[0]);
+            } else {
+                alert('Sequencer is already running!');
+            }
+        }
+
+        function stopSequencer() {
+            isPlaying = false;
+            audioContext.close();
+        }
+
+        function clearAll() {
+            steps = [0, 0, 0, 0];
+            // Reset canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            alert('Sequence cleared!');
+        }
+
+        // Add event listeners for step changes
+        const stepElements = document.querySelectorAll('.step');
+        if (stepElements.length > 0) {
+            stepElements.forEach(step => {
+                step.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    steps[index] = this.classList.contains('active') ? 0 : 'C'; // Simplified example
+                    drawSequence();
+                });
+            });
+        }
+
+        function drawSequence() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const stepWidth = canvas.width / steps.length;
+            for (let i = 0; i < steps.length; i++) {
+                if (steps[i] !== 0) {
+                    // Draw a rectangle for the note
+                    ctx.fillStyle = '#4caf50';
+                    ctx.fillRect(i * stepWidth, 10, stepWidth - 2, canvas.height - 20);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
