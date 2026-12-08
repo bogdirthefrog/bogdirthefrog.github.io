@@ -114,7 +114,7 @@ gainNode.connect(audioContext.destination);
             // Find the step position
             const stepWidth = Math.floor(canvasRect.width / 4);
             const stepHeight = Math.floor(canvasRect.height / 3);
-            
+
             const stepIndexX = Math.floor(x / stepWidth);
             const stepIndexY = Math.floor(y / stepHeight);
 
@@ -149,17 +149,12 @@ gainNode.connect(audioContext.destination);
             document.getElementById('playButton').addEventListener('click', () => { 
                 if (audioContext) {
                     audioContext.close();
-                    initAudio();
-                    createTimeline();
-                    canvasElement.addEventListener('click', handleNoteClick);
-                    canvasElement.addEventListener('click', handleStepClick);
-                } else {
-                    // Initialize audio context on first click
-                    initAudio();
-                    createTimeline();
-                    canvasElement.addEventListener('click', handleNoteClick);
-                    canvasElement.addEventListener('click', handleStepClick);
                 }
+                initAudio();
+                createTimeline();
+                const canvasElement = document.getElementById('audioCanvas');
+                canvasElement.addEventListener('click', handleNoteClick);
+                canvasElement.addEventListener('click', handleStepClick);
             });
         };
     </script>
