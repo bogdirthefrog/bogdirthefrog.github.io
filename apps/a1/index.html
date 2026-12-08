@@ -153,6 +153,12 @@ gainNode.connect(audioContext.destination);
                     createTimeline();
                     canvasElement.addEventListener('click', handleNoteClick);
                     canvasElement.addEventListener('click', handleStepClick);
+                } else {
+                    // Initialize audio context on first click
+                    initAudio();
+                    createTimeline();
+                    canvasElement.addEventListener('click', handleNoteClick);
+                    canvasElement.addEventListener('click', handleStepClick);
                 }
             });
         };
