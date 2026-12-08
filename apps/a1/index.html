@@ -7,10 +7,11 @@
         canvas { display: block; width: 500px; height: 300px; border-radius: 10px; margin: 0 auto; background-color: #f9f9f9; box-shadow: 3px 3px 8px rgba(0,0,0,0.2); }
         .instructions { font-size: 14px; color: #5d6b7a; margin-top: 10px; }
         button { background-color: #4caf50; color: white; border: none; padding: 8px 15px; cursor: pointer; width: 200px; margin: 3px; }
+        .step-sequence { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+        .step { width: 40px; height: 40px; border-radius: 5px; background-color: #f5f5f5; cursor: pointer; transition: all 0.2s ease; }
+        .step.active { background-color: #4caf50; color: white; } 
         .piano-key { display: inline-block; width: 30px; height: 60px; background-color: #f5f5f5; border-radius: 4px; text-align: center; line-height: 50px; margin: 2px; cursor: pointer; }
         .piano-key:hover { background-color: #e8f5e9; }
-        .timeline-grid { position: relative; width: 100%; height: 100%; }
-        .timeline-line { border-left: 1px solid #ccc; margin-top: -20px; } /* Fixed for better visual */
     </style>
 </head>
 <body>
@@ -21,7 +22,7 @@
 
     <button id="playButton">Play Your Sequence!</button>
 
-    <div id="pianoKeys" style="display: none; margin-top: 10px;"></div>
+    <div id="stepSequence" style="display: none; margin-top: 10px;"></div>
 
     <script>
         let audioContext = null;
@@ -85,25 +86,30 @@ gainNode.connect(audioContext.destination);
             }
         }
 
-        function handleNoteClick(event) {
+        function handleStepClick(event) {
             const rect = event.target.getBoundingClientRect();
             const x = event.clientX - rect.left;
             const y = event.clientY - rect.top;
 
-            // Check if click is within the timeline
-            const canvas = document.getElementById('audioCanvas');
-            const canvasRect = canvas.getBoundingClientRect();
+            // Check if click is within the step sequence
+            const stepSequence = document.getElementById('stepSequence');
+            const stepRect = stepSequence.getBoundingClientRect();
             
-            if (x < 0 || x > canvasRect.width || y < 0 || y > canvasRect.height) return;
+            if (x < 0 || x > stepRect.width || y < 0 || y > stepRect.height) return;
 
-            // Find the time unit
-            const timeUnitSize = Math.floor(canvasRect.width / 20);
-            const timeIndex = Math.floor(x / timeUnitSize);
-
-            if (timeIndex < 0 || timeIndex >= 20) return;
-
-            // Play note at this time index
-            playNote(timeIndex % 3 === 0 ? 'c' : timeIndex % 3 === 1 ? 'd' : 'e', timeIndex);
+            // Find which step was clicked
+            const steps = document.querySelectorAll('.step');
+            for (let i = 0; i < steps.length; i++) {
+                if (steps[i].contains(event.target)) {
+                    // Toggle active state of the step
+                    if (steps[i].classList.contains('active')) {
+                        steps[i].classList.remove('active');
+                    } else {
+                        steps[i].classList.add('active');
+                    }
+                    break;
+                }
+            }
         }
 
         function handlePlayButton() {
@@ -115,9 +121,9 @@ gainNode.connect(audioContext.destination);
 
             createTimeline();
 
-            // Add click event to canvas for both steps and timeline
+            // Add click event to canvas for timeline and step sequence
             const canvasElement = document.getElementById('audioCanvas');
-            canvasElement.addEventListener('click', handleNoteClick);
+            canvasElement.addEventListener('click', handleStepClick);
         }
 
         function setupPiano() {
@@ -147,10 +153,21 @@ gainNode.connect(audioContext.destination);
             const playButton = document.getElementById('playButton');
             playButton.addEventListener('click', handlePlayButton);
 
-            // Add piano keys when clicked on play button
+            // Add step sequence when clicked on play button
             playButton.addEventListener('click', () => {
-                setupPiano();
-                document.getElementById('pianoKeys').style.display = 'block';
+                const stepSequenceElement = document.createElement('div');
+                stepSequenceElement.id = 'stepSequence';
+                stepSequenceElement.className = 'step-sequence';
+
+                for (let i = 0; i < 16; i++) { // Create 16 steps
+                    const step = document.createElement('div');
+                    step.className = 'step';
+                    step.textContent = `#${i + 1}`;
+                    step.addEventListener('click', handleStepClick);
+                    stepSequenceElement.appendChild(step);
+                }
+
+                document.getElementById('stepSequence').style.display = 'block';
             });
         };
     </script>
