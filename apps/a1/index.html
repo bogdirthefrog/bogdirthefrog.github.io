@@ -126,10 +126,6 @@ gainNode.connect(audioContext.destination);
         }
 
         function handlePlayButton() {
-            const canvas = document.getElementById('audioCanvas');
-            if (!canvas) return;
-
-            // Clear previous notes and reset audio context
             if (audioContext) {
                 audioContext.close();
             }
