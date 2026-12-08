@@ -100,31 +100,6 @@ gainNode.connect(audioContext.destination);
             playNote(timeIndex % 3 === 0 ? 'c' : timeIndex % 3 === 1 ? 'd' : 'e', timeIndex);
         }
 
-        function handleStepClick(event) {
-            const rect = event.target.getBoundingClientRect();
-            const x = event.clientX - rect.left;
-            const y = event.clientY - rect.top;
-
-            // Check if click is within the step grid
-            const canvas = document.getElementById('audioCanvas');
-            const canvasRect = canvas.getBoundingClientRect();
-
-            if (x < 0 || x > canvasRect.width || y < 0 || y > canvasRect.height) return;
-
-            // Find the step position
-            const stepWidth = Math.floor(canvasRect.width / 4);
-            const stepHeight = Math.floor(canvasRect.height / 3);
-
-            const stepIndexX = Math.floor(x / stepWidth);
-            const stepIndexY = Math.floor(y / stepHeight);
-
-            if (stepIndexX < 0 || stepIndexX >= 4 || stepIndexY < 0 || stepIndexY >= 3) return;
-
-            // Play note based on position
-            const noteKey = ['c', 'd', 'e'][stepIndexX % 3];
-            playNote(noteKey, stepIndexY * 10 + stepIndexX);
-        }
-
         function handlePlayButton() {
             if (audioContext) {
                 audioContext.close();
@@ -137,7 +112,6 @@ gainNode.connect(audioContext.destination);
             // Add click event to canvas for both steps and timeline
             const canvasElement = document.getElementById('audioCanvas');
             canvasElement.addEventListener('click', handleNoteClick);
-            canvasElement.addEventListener('click', handleStepClick);
         }
 
         window.onload = function() {
@@ -150,7 +124,6 @@ gainNode.connect(audioContext.destination);
                 createTimeline();
                 const canvasElement = document.getElementById('audioCanvas');
                 canvasElement.addEventListener('click', handleNoteClick);
-                canvasElement.addEventListener('click', handleStepClick);
             });
         };
     </script>
