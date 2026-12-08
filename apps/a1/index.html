@@ -9,6 +9,7 @@
         button { background-color: #4caf50; color: white; border: none; padding: 8px 15px; cursor: pointer; margin: 3px; width: 200px; }
         .piano-key { display: inline-block; width: 30px; height: 60px; background-color: #f5f5f5; border-radius: 4px; text-align: center; line-height: 50px; margin: 2px; cursor: pointer; }
         .piano-key:hover { background-color: #e8f5e9; }
+        .timeline-line { position: absolute; left: 0; top: 130px; width: 1px; height: 40px; border-left: 2px solid #76d7c4; }
     </style>
 </head>
 <body>
@@ -70,7 +71,7 @@ gainNode.connect(audioContext.destination);
 
             for (let i = 0; i < 20; i++) {
                 const x = i * timeUnitSize + 5;
-                const y = canvas.height / 2 - 10;
+                const y = canvas.height - 130; // Adjusted to be at the bottom of the canvas
 
                 // Draw a thin vertical line at each time unit
                 const lineElement = document.createElement('div');
@@ -78,7 +79,7 @@ gainNode.connect(audioContext.destination);
                 lineElement.style.left = `${x}px`;
                 lineElement.style.top = `${y}px`;
                 lineElement.style.width = '1px';
-                lineElement.style.height = '20px';
+                lineElement.style.height = '40px'; // Adjusted height
                 canvas.appendChild(lineElement);
             }
         }
